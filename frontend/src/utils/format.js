@@ -1,13 +1,14 @@
-export function formatCurrency(value, currency = '$') {
+export function formatCurrency(value, currency = '₹') {
   const num = Number(value) || 0;
-  const abs = Math.abs(num).toLocaleString('en-US', {
+  const locale = currency === '₹' ? 'en-IN' : 'en-US';
+  const abs = Math.abs(num).toLocaleString(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
   return `${currency}${abs}`;
 }
 
-export function formatShortCurrency(value, currency = '$') {
+export function formatShortCurrency(value, currency = '₹') {
   const num = Number(value) || 0;
   if (num >= 1000) {
     const k = num / 1000;

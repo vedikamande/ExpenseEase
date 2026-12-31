@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { formatCurrency, formatShortCurrency, formatDateAxis } from '../utils/format';
 
-export default function ExpensesTrend({ summary, currency = '$' }) {
+export default function ExpensesTrend({ summary, currency = '₹' }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const rawPoints = summary?.expenses_trend || [];

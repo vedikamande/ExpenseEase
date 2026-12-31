@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatCurrency, SERIES_COLORS, normalizeCategoryLabel } from '../utils/format';
 
-export default function ExpensesOverview({ summary, currency = '$', onViewAll }) {
+export default function ExpensesOverview({ summary, currency = '₹', onViewAll }) {
   const breakdown = summary?.category_breakdown || [];
   const totalExpenses = Number(summary?.total_expenses) || 0;
 

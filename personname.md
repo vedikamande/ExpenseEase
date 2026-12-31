@@ -162,3 +162,19 @@ sequenceDiagram
 - **Lint (`cd frontend; npm run lint`):** 0 warnings, 0 errors (21 files, 104 rules).
 - **Production Build (`cd frontend; npm run build`):** Passed (`dist/index.html` 0.78 kB, `dist/assets/index-2--1tVRR.css` 21.09 kB, `dist/assets/index-CrReN95k.js` 266.74 kB, built in 669ms).
 - **Backend Changes:** None made (existing tests unaffected).
+
+### 1.3 Default Currency Changed to Indian Rupees (`₹`)
+- Changed default currency state from `$` (USD) to `₹` (INR) in `frontend/src/App.jsx`.
+- Updated default `currency = '₹'` across `format.js`, `StatCards.jsx`, `ExpensesOverview.jsx`, `ExpensesTrend.jsx`, `BudgetsSection.jsx`, `RecentTransactionsSection.jsx`, and `TransactionModal.jsx`.
+- Updated `formatCurrency()` in `frontend/src/utils/format.js` to use `en-IN` locale formatting when `currency === '₹'` (e.g., `₹1,20,000.00`).
+- Reordered currency dropdown options in `DashboardHeader.jsx` and `SecondaryViews.jsx` so `INR` appears first while keeping `USD`, `EUR`, and `GBP` selectable.
+
+```mermaid
+flowchart LR
+    State["App.jsx\ncurrency = '₹' (default)"] --> Formatter["utils/format.js\nformatCurrency / formatShortCurrency"]
+    Formatter --> Locale{"currency === '₹'?"}
+    Locale -->|Yes| IN["en-IN locale\ne.g. ₹1,20,000.00"]
+    Locale -->|No| US["en-US locale\ne.g. $120,000.00"]
+    IN --> UI["StatCards, Charts, Budgets,\nLedger Tables, Modals, Goals"]
+    US --> UI
+```

@@ -281,8 +281,8 @@ export function SettingsView({ currency, onCurrencyChange, isOnline, onRefresh, 
             className="control-select"
             aria-label="Display currency"
           >
-            <option value="$">USD ($)</option>
             <option value="₹">INR (₹)</option>
+            <option value="$">USD ($)</option>
             <option value="€">EUR (€)</option>
             <option value="£">GBP (£)</option>
           </select>

@@ -84,3 +84,8 @@ erDiagram
 - **Lint (`cd frontend; npm run lint`):** 0 warnings, 0 errors (21 files, 104 rules).
 - **Production Build (`cd frontend; npm run build`):** Passed in 669ms (`dist/`).
 - **Backend / API:** Unchanged.
+
+### 1.3 Default Currency Changed to Indian Rupees (`₹`)
+- Changed default currency from `$` (USD) to `₹` (INR) in `App.jsx`, `utils/format.js`, and all dashboard/modal components.
+- Enabled `en-IN` locale grouping in `formatCurrency()` when `currency === '₹'`.
+- Moved `INR` to the top of currency selectors in `DashboardHeader.jsx` and `SecondaryViews.jsx`.

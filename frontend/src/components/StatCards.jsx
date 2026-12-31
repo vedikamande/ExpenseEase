@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatCurrency } from '../utils/format';
 
-export default function StatCards({ summary, currency = '$' }) {
+export default function StatCards({ summary, currency = '₹' }) {
   const {
     total_income = 0,
     total_expenses = 0,

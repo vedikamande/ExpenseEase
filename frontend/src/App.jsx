@@ -78,7 +78,7 @@ const FALLBACK_TRANSACTIONS = [
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedPeriod, setSelectedPeriod] = useState('October 2026');
-  const [currency, setCurrency] = useState('$');
+  const [currency, setCurrency] = useState('₹');
   const [isOnline, setIsOnline] = useState(false);
   const [loading, setLoading] = useState(true);
 

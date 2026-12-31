@@ -7,7 +7,7 @@ function TransactionModalInner({
   onSubmit,
   transaction,
   categories = [],
-  currency = '$',
+  currency = '₹',
 }) {
   const isEditMode = Boolean(transaction);
 

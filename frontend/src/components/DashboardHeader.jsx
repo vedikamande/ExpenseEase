@@ -81,8 +81,8 @@ export default function DashboardHeader({
           className="control-select"
           aria-label="Currency"
         >
-          <option value="$">USD</option>
           <option value="₹">INR</option>
+          <option value="$">USD</option>
           <option value="€">EUR</option>
           <option value="£">GBP</option>
         </select>

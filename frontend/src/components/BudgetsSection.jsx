@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatCurrency } from '../utils/format';
 
-export default function BudgetsSection({ summary, currency = '$', onViewAll, showHeading = true }) {
+export default function BudgetsSection({ summary, currency = '₹', onViewAll, showHeading = true }) {
   const budgets = summary?.budgets || [];
 
   return (

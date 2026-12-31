@@ -4,7 +4,7 @@ import { IconPlus, IconEdit } from './Icons';
 
 export default function RecentTransactionsSection({
   transactions = [],
-  currency = '$',
+  currency = '₹',
   onAddTransaction,
   onEdit,
   onViewAll,
