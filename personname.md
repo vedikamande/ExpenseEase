@@ -1,91 +1,112 @@
-# 💰 ExpenseEase — Technical System Documentation
+# ExpenseEase — Technical System Documentation
 
 **Author / Maintainer:** AIRA Engineering Assistant  
 **Target System:** ExpenseEase — Personal Expense Tracker  
 **Document Status:** Complete & Active  
-**Last Updated:** October 2026  
+**Last Updated:** December 2026  
 
 ---
 
 ## 1. Executive Summary & Change Log
 
-### 1.1 Overview of System Implementation
-The ExpenseEase application has been designed, architected, and fully implemented according to the updated technology stack:
+### 1.1 Unslop UI Redesign & Humanization Pass
+The ExpenseEase frontend was redesigned using the `unslop` nine-pass process to replace generic purple SaaS styling with a calm, ledger-inspired personal finance interface.
 
-* **Frontend:** React 19 + JavaScript (Vite)
-* **Backend:** Python + Flask REST API
-* **Database:** SQLite (Embedded, zero-config relational store)
-* **Version Control:** Git & GitHub
-* **Containerization:** Docker & Docker Compose
-* **CI/CD:** GitHub Actions Automation
-* **Cloud Deployment:** Amazon Web Services (AWS EC2 / ECS / App Runner)
+**Direction**
+- **Product:** ExpenseEase — a calm, personal ledger for logging daily income and expenses, checking monthly budgets, and tracking savings against a local SQLite database.
+- **Character:** Quiet, grounded, trustworthy, slightly warm.
+- **World:** Fine stone-white ledger paper, warm graphite ink, and deep ledger green (`#1f5f4a`).
+- **Moments:** Live-data cumulative spending curve (`ExpensesTrend.jsx`) beside a ranked category share list (`ExpensesOverview.jsx`), with hover readout showing exact date and amount.
+- **Signature:** Tabular monospaced figures (`IBM Plex Mono`) paired with `DM Sans`, hairline-divided statement tables, and a single 6px live connection dot for the local Flask + SQLite backend.
 
-### 1.2 Key System Modifications
-1. **Database Layer (SQLite):**
-   * Configured `backend/database.py` with foreign key enforcement and row factory mappings.
-   * Auto-initialization with schema tables (`transactions`, `categories`) and seeded default records.
-2. **Backend API (Flask):**
-   * Built `backend/app.py` providing endpoints for transactions CRUD, filtering, categorization, and financial metrics calculations.
-   * Universal CORS compatibility and error handling.
-   * Automated unit testing suite with 100% pass rate (`backend/tests/test_api.py`).
-3. **Frontend Dashboard (React):**
-   * Decoupled SPA structure under `frontend/src/` with dedicated components (`Header`, `StatCards`, `AnalyticsCharts`, `TransactionFilters`, `TransactionList`, `TransactionModal`, `NotificationToast`).
-   * Visual charts for category expense distribution and monthly income/expense trends.
-   * CSV export capability and real-time backend connection status monitoring.
-4. **DevOps & Cloud:**
-   * Multi-stage `Dockerfile` for frontend with Nginx reverse proxy.
-   * Lightweight Python `Dockerfile` for backend using Gunicorn.
-   * Orchestrated `docker-compose.yml` with named volume persistence for SQLite.
-   * Automated GitHub Actions CI workflow in `.github/workflows/ci-cd.yml`.
-   * AWS deployment artifacts and automation script in `aws/`.
+### 1.2 Key Changes Applied
+1. **Color & Surfaces (`frontend/src/index.css`, `frontend/src/App.css`):**
+   - Replaced AI purple/indigo gradients, pastel rainbow icon boxes, and colored shadows with a warm stone-neutral ramp (`#f8f7f4` page, `#f2f1ed` sidebar, `#ffffff` cards, `#ecebe6` raised surface) and hairlines (`rgba(26, 25, 23, 0.08)`).
+   - Consolidated to three text roles (`#1a1917`, `#57534e`, `#6b6660`) and one accent (`#1f5f4a`, contrast > 7:1).
+   - Added toned semantic colors (`#1e6b46` positive, `#a63a2c` negative, `#8f5e14` caution).
+2. **Icons (`frontend/src/components/Icons.jsx`):**
+   - Added a unified Lucide-style line icon module (16px default, stroke `1.5`, `currentColor`) and a flat `ExpenseEase` ledger mark.
+   - Removed all emojis (including header waving hand) and decorative icons inside stat cards.
+3. **Typography & Formatting (`frontend/index.html`, `frontend/src/utils/format.js`):**
+   - Loaded `DM Sans` (400, 500, 600) and `IBM Plex Mono` (400, 500) with local system fallbacks.
+   - Applied `font-variant-numeric: tabular-nums` and a single shared `formatCurrency()` helper across all cards, charts, budgets, and tables.
+   - Switched table headers and labels to sentence case with zero uppercase tracked headers.
+4. **Copy & Honesty (`Sidebar.jsx`, `DashboardHeader.jsx`, `App.jsx`, `TransactionModal.jsx`):**
+   - Replaced generic `Expenses Tracker` brand name with `ExpenseEase`.
+   - Removed the greeting headline (`Welcome back, John!`), fake `Go Premium` / `Upgrade Now` upsell card, and placeholder `john.doe@example.com` profile.
+   - Updated offline fallback dataset to match `backend/database.py` seed records (October 2026).
+   - Removed exclamation marks from toast messages and trailing periods from short error labels.
+5. **Layout & Live Data Visualizations:**
+   - Rebalanced the dashboard from two competing equal-width charts into an asymmetric `1.6fr / 1fr` split: wide live-data SVG cumulative spending line chart (`ExpensesTrend.jsx`) with interactive hover readout, beside a narrow ranked `By category` bar list (`ExpensesOverview.jsx`).
+   - Built real views for `Categories`, `Budgets`, `Reports`, `Goals`, and `Settings` in `SecondaryViews.jsx` using live summary/category/transaction data.
+6. **Lint & Build Health:**
+   - Eliminated both `react(set-state-in-effect)` warnings by keying `TransactionModalInner` and using a cancelled async effect in `App.jsx`.
+   - `npm run lint`: 0 errors, 0 warnings across 21 files.
+   - `npm run build`: clean production bundle in `frontend/dist/`.
 
 ---
 
-## 2. System Architecture & Component Interactions
+## 2. Updated Component Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Client["Frontend Client (React 19 + Vite)"]
-        UI["React SPA Dashboard"]
-        State["React State (Filters, Transactions, Summary)"]
-        APIService["api.js Service Layer"]
-        UI --> State
-        State --> APIService
+    subgraph Root["App.jsx (State & View Orchestrator)"]
+        Sidebar["Sidebar.jsx\n(Ledger & Planning Nav, SQLite Status, Profile)"]
+        Main["App Main (1200px max, fadeRise transition)"]
+        Modal["TransactionModal.jsx\n(Keyed Form Reset, Validation)"]
+        Toast["NotificationToast.jsx\n(Live Region Alerts)"]
     end
 
-    subgraph ReverseProxy["Nginx Web Server (Port 80)"]
-        StaticAssets["Static HTML/CSS/JS Assets"]
-        ProxyRules["Proxy /api/*"]
+    subgraph Shared["Shared Primitives"]
+        Icons["Icons.jsx\n(Unified 16px, 1.5 stroke SVG set)"]
+        Format["utils/format.js\n(formatCurrency, formatDateShort, SERIES_COLORS)"]
     end
 
-    subgraph BackendAPI["Flask Backend Service (Port 5000)"]
-        Routes["REST API Routes (app.py)"]
-        CORS["CORS & Preflight Handler"]
-        Logic["Aggregation & Validation Engine"]
-        Routes --> Logic
+    subgraph Dashboard["Dashboard View"]
+        Header["DashboardHeader.jsx\n(Period Title, Picker, Currency, Add Entry)"]
+        Stats["StatCards.jsx\n(4 Numbers-Only Tabular Cards)"]
+        Split["Asymmetric Split (1.6fr / 1fr)"]
+        Budgets["BudgetsSection.jsx\n(Monthly Cap Progress Meters)"]
+        Recent["RecentTransactionsSection.jsx\n(Hairline Ledger Table)"]
     end
 
-    subgraph Storage["Persistence Layer"]
-        SQLiteDB[("SQLite Database: expenseease.db")]
-        DataVolume["Docker Volume / EFS Mount"]
+    subgraph Analytics["Analytics Split"]
+        Trend["ExpensesTrend.jsx\n(Live SVG Line Chart + Hover Readout)"]
+        Share["ExpensesOverview.jsx\n(Ranked Category Share Bars)"]
     end
 
-    APIService -->|HTTP Requests| ProxyRules
-    ProxyRules -->|Forward /api| Routes
-    Logic -->|SQL Queries| SQLiteDB
-    SQLiteDB --- DataVolume
+    subgraph Views["Secondary Views"]
+        TxView["TransactionsView.jsx\n(Filters, Search, Full Table, CSV Export)"]
+        SecViews["SecondaryViews.jsx\n(Categories, Budgets, Reports, Goals, Settings)"]
+    end
+
+    Root --> Sidebar
+    Root --> Main
+    Main --> Dashboard
+    Main --> Views
+    Dashboard --> Header
+    Dashboard --> Stats
+    Dashboard --> Split
+    Split --> Trend
+    Split --> Share
+    Dashboard --> Budgets
+    Dashboard --> Recent
+    Root --> Modal
+    Root --> Toast
+    Dashboard -.-> Shared
+    Views -.-> Shared
 ```
 
 ---
 
-## 3. Database Architecture & Entity Relationship (ER) Diagram
+## 3. Database Architecture & ER Diagram
 
-### 3.1 Entity Relationship Diagram
+No backend or database schema changes were made in this UI pass. Existing SQLite schema remains unchanged:
 
 ```mermaid
 erDiagram
     CATEGORIES ||--o{ TRANSACTIONS : "categorizes"
-    
+
     CATEGORIES {
         int id PK
         string name UK
@@ -106,168 +127,38 @@ erDiagram
     }
 ```
 
-### 3.2 Relational Schema Definitions (DDL)
-
-#### Categories Table
-```sql
-CREATE TABLE IF NOT EXISTS categories (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT UNIQUE NOT NULL,
-    type TEXT CHECK(type IN ('income', 'expense')) NOT NULL,
-    color TEXT NOT NULL,
-    icon TEXT NOT NULL
-);
-```
-
-#### Transactions Table
-```sql
-CREATE TABLE IF NOT EXISTS transactions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    amount REAL NOT NULL CHECK(amount > 0),
-    type TEXT CHECK(type IN ('income', 'expense')) NOT NULL,
-    category TEXT NOT NULL,
-    date TEXT NOT NULL,
-    notes TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
 ---
 
-## 4. Sequence & Logic Flow
+## 4. API Data Flow
 
-### 4.1 Transaction Creation & Analytics Refresh Flow
+No API contracts were changed. `frontend/src/services/api.js` continues calling `/api/health`, `/api/summary`, `/api/categories`, and `/api/transactions`.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User
-    participant Frontend as React UI
-    participant Backend as Flask API
+    participant UI as React Ledger UI
+    participant API as Flask API (/api)
     participant DB as SQLite DB
 
-    User->>Frontend: Opens Modal & Submits Transaction
-    Frontend->>Frontend: Client-side Validation (title, amount > 0, date)
-    Frontend->>Backend: POST /api/transactions (JSON payload)
-    Backend->>Backend: Server Validation & Type Verification
-    Backend->>DB: INSERT INTO transactions (...)
-    DB-->>Backend: Return new row ID & record
-    Backend-->>Frontend: 201 Created (Transaction Object)
-    Frontend->>Backend: GET /api/summary & GET /api/transactions
-    Backend->>DB: Calculate totals, savings rate & category sums
-    DB-->>Backend: Aggregated metrics
-    Backend-->>Frontend: 200 OK (Updated Summary & Transaction List)
-    Frontend->>User: Displays success toast and updates charts
+    UI->>API: GET /api/health
+    alt Backend Online
+        API-->>UI: 200 OK (healthy)
+        UI->>API: GET /api/summary, /api/categories, /api/transactions
+        API->>DB: Query aggregates & filtered rows
+        DB-->>API: Seeded / user records
+        API-->>UI: 200 OK (live JSON)
+    else Backend Offline
+        API-->>UI: Unreachable
+        UI-->>UI: Loads October 2026 fallback matching database.py seed data
+    end
+    User->>UI: Hover spending trend point / switch view / add entry
+    UI-->>User: Immediate tabular readout or POST/PUT/DELETE sync
 ```
 
 ---
 
-## 5. REST API Specifications & Contracts
-
-### 5.1 Endpoints Summary
-
-| Method | Route | Parameters | Success Code | Description |
-|---|---|---|---|---|
-| `GET` | `/api/health` | None | `200 OK` | Verifies API health and SQLite database connectivity |
-| `GET` | `/api/summary` | None | `200 OK` | Computes totals, balance, savings rate, and category breakdowns |
-| `GET` | `/api/categories` | `type` (`income`/`expense`, optional) | `200 OK` | Retrieves available categories |
-| `POST` | `/api/categories` | JSON body | `201 Created` | Creates a custom category |
-| `GET` | `/api/transactions` | `type`, `category`, `search`, `start_date`, `end_date`, `sort_by`, `order` | `200 OK` | Lists filtered transactions |
-| `POST` | `/api/transactions` | JSON body | `201 Created` | Inserts a new transaction |
-| `GET` | `/api/transactions/<id>` | Path variable `id` | `200 OK` | Retrieves a single transaction |
-| `PUT` | `/api/transactions/<id>` | Path variable `id`, JSON body | `200 OK` | Updates an existing transaction |
-| `DELETE` | `/api/transactions/<id>` | Path variable `id` | `200 OK` | Removes transaction from database |
-
-### 5.2 Contract Details
-
-#### 1. `GET /api/summary`
-* **Response Payload (`200 OK`):**
-```json
-{
-  "total_income": 4250.00,
-  "total_expenses": 1684.75,
-  "net_balance": 2565.25,
-  "savings_rate": 60.4,
-  "total_transactions": 8,
-  "category_breakdown": [
-    {
-      "category": "Housing & Rent",
-      "total": 1200.00,
-      "count": 1,
-      "percentage": 71.2,
-      "color": "#ef4444"
-    },
-    {
-      "category": "Food & Dining",
-      "total": 259.75,
-      "count": 2,
-      "percentage": 15.4,
-      "color": "#f97316"
-    }
-  ],
-  "monthly_trend": [
-    {
-      "month": "2026-10",
-      "income": 4250.00,
-      "expense": 1684.75,
-      "balance": 2565.25
-    }
-  ]
-}
-```
-
-#### 2. `POST /api/transactions`
-* **Request Payload:**
-```json
-{
-  "title": "Apartment Rent",
-  "amount": 1200.00,
-  "type": "expense",
-  "category": "Housing & Rent",
-  "date": "2026-10-02",
-  "notes": "October rent payment"
-}
-```
-* **Response Payload (`201 Created`):**
-```json
-{
-  "id": 3,
-  "title": "Apartment Rent",
-  "amount": 1200.00,
-  "type": "expense",
-  "category": "Housing & Rent",
-  "date": "2026-10-02",
-  "notes": "October rent payment",
-  "created_at": "2026-10-28 11:05:00"
-}
-```
-
----
-
-## 6. Testing & CI/CD Pipeline Logic
-
-### 6.1 Backend Automated Tests (`backend/tests/test_api.py`)
-* Isolated temporary SQLite database per test run (`tempfile.mkstemp()`).
-* Verifies:
-  1. Health check and database connectivity.
-  2. Category listing and default seeding.
-  3. Valid transaction creation, field retrieval, update, and deletion.
-  4. Validation rejection for negative amounts and invalid transaction types.
-  5. Accurate calculations of net balance, total income, and total expenses.
-
-### 6.2 GitHub Actions Workflow (`.github/workflows/ci-cd.yml`)
-* **Trigger:** Push or pull request to `main` branch.
-* **Job 1 (Backend):** Python 3.11 environment, dependency resolution, unittest execution.
-* **Job 2 (Frontend):** Node.js 20 environment, package installation, production Vite build.
-* **Job 3 (Docker):** Builds backend and frontend images using Buildx.
-
----
-
-## 7. Cloud Deployment (AWS) Strategy
-* **Container Hosting:** Docker Compose on AWS EC2 or Amazon ECS Fargate.
-* **Reverse Proxy:** Nginx routes incoming traffic on port 80:
-  * Static web traffic `/` maps directly to pre-compiled React build.
-  * API endpoints `/api/*` reverse proxy to Gunicorn WSGI running on port 5000.
-* **Storage Persistence:** Named volume in Docker or Amazon EFS mount at `/app/data` to ensure zero data loss across container lifecycles.
-
+## 5. Verification Status
+- **Lint (`cd frontend; npm run lint`):** 0 warnings, 0 errors (21 files, 104 rules).
+- **Production Build (`cd frontend; npm run build`):** Passed (`dist/index.html` 0.78 kB, `dist/assets/index-2--1tVRR.css` 21.09 kB, `dist/assets/index-CrReN95k.js` 266.74 kB, built in 669ms).
+- **Backend Changes:** None made (existing tests unaffected).

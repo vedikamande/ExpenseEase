@@ -1,31 +1,20 @@
 import React from 'react';
+import { formatCurrency, formatDateShort, normalizeCategoryLabel } from '../utils/format';
+import { IconEdit, IconTrash } from './Icons';
 
 export default function TransactionList({
   transactions,
-  categories,
   currency,
   loading,
   onEdit,
-  onDelete
+  onDelete,
 }) {
-  const getCategoryColor = (catName) => {
-    const found = categories.find((c) => c.name === catName);
-    return found ? found.color : '#6366f1';
-  };
-
-  const formatAmount = (num) => {
-    return Number(num).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
-
   if (loading) {
     return (
-      <div className="table-card">
-        <div className="loading-state">
-          <div className="spinner"></div>
-          <p>Loading transactions...</p>
+      <div className="card">
+        <div className="empty-inline">
+          <div className="spinner" aria-hidden="true" />
+          <p>Loading entries</p>
         </div>
       </div>
     );
@@ -33,97 +22,87 @@ export default function TransactionList({
 
   if (!transactions || transactions.length === 0) {
     return (
-      <div className="table-card">
-        <div className="empty-state">
-          <div className="empty-icon">
-            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M3 9h18" />
-              <path d="M9 21V9" />
-            </svg>
-          </div>
-          <h4>No transactions found</h4>
-          <p>Try clearing your search filters or click "+ Add Transaction" to create a new entry.</p>
+      <div className="card">
+        <div className="empty-inline">
+          <p className="empty-title">No matching entries</p>
+          <p className="empty-sub">Adjust filters or add a new income or expense record</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="table-card">
-      <div className="table-card-header">
-        <h3>Transactions History</h3>
-        <span className="count-badge">{transactions.length} entries</span>
+    <section className="card ledger-card" aria-label="All transactions">
+      <div className="card-header">
+        <div>
+          <h2 className="card-title">Entries</h2>
+          <p className="card-caption">
+            <span className="mono">{transactions.length}</span> {transactions.length === 1 ? 'record' : 'records'} shown
+          </p>
+        </div>
       </div>
 
-      <div className="table-responsive">
-        <table className="transactions-table">
+      <div className="ledger-table-wrap">
+        <table className="ledger-table">
           <thead>
             <tr>
               <th>Date</th>
               <th>Description</th>
               <th>Category</th>
               <th>Type</th>
-              <th className="text-right">Amount</th>
-              <th className="text-center">Actions</th>
+              <th className="align-right">Amount</th>
+              <th className="col-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {transactions.map((tx) => {
               const isIncome = tx.type === 'income';
-              const catColor = getCategoryColor(tx.category);
-
               return (
-                <tr key={tx.id} className="transaction-row">
-                  <td className="tx-date">{tx.date}</td>
-                  <td className="tx-desc">
-                    <span className="tx-title">{tx.title}</span>
-                    {tx.notes && <span className="tx-notes">{tx.notes}</span>}
+                <tr key={tx.id}>
+                  <td className="mono cell-date">{formatDateShort(tx.date)}</td>
+                  <td className="cell-title">
+                    <div>{tx.title}</div>
+                    {tx.notes && <div className="cell-notes">{tx.notes}</div>}
                   </td>
-                  <td>
-                    <span
-                      className="category-chip"
-                      style={{
-                        backgroundColor: `${catColor}1a`,
-                        borderColor: `${catColor}4d`,
-                        color: catColor,
-                      }}
-                    >
-                      <span className="chip-dot" style={{ backgroundColor: catColor }} />
-                      {tx.category}
+                  <td className="cell-category">
+                    <span className="cat-label">
+                      <span
+                        className={`cat-dot ${isIncome ? 'dot-income' : 'dot-expense'}`}
+                        aria-hidden="true"
+                      />
+                      {normalizeCategoryLabel(tx.category)}
                     </span>
                   </td>
-                  <td>
-                    <span className={`type-tag ${isIncome ? 'type-income' : 'type-expense'}`}>
+                  <td className="cell-type">
+                    <span className={`type-text ${isIncome ? 'is-income' : ''}`}>
                       {isIncome ? 'Income' : 'Expense'}
                     </span>
                   </td>
-                  <td className={`text-right tx-amount ${isIncome ? 'text-income' : 'text-expense'}`}>
-                    {isIncome ? '+' : '-'}{currency}{formatAmount(tx.amount)}
+                  <td className={`mono align-right cell-amount ${isIncome ? 'is-income' : ''}`}>
+                    {isIncome ? '+' : '-'}
+                    {formatCurrency(tx.amount, currency)}
                   </td>
-                  <td className="text-center tx-actions">
-                    <button
-                      onClick={() => onEdit(tx)}
-                      className="action-btn edit-btn"
-                      title="Edit transaction"
-                      aria-label="Edit"
-                    >
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => onDelete(tx.id)}
-                      className="action-btn delete-btn"
-                      title="Delete transaction"
-                      aria-label="Delete"
-                    >
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M3 6h18" />
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                      </svg>
-                    </button>
+                  <td className="col-actions">
+                    <div className="row-actions">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(tx)}
+                        className="row-icon-btn"
+                        aria-label={`Edit ${tx.title}`}
+                        title="Edit"
+                      >
+                        <IconEdit size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(tx.id)}
+                        className="row-icon-btn is-danger"
+                        aria-label={`Delete ${tx.title}`}
+                        title="Delete"
+                      >
+                        <IconTrash size={15} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -131,7 +110,6 @@ export default function TransactionList({
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }
-
